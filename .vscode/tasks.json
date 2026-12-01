@@ -1,0 +1,124 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Собрать: сервер",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-std=c++23",
+                "-g",
+                "-Wall",
+                "-Wextra",
+                "-fdiagnostics-color=always",
+                "-I",
+                "Lib/include",
+                "-L",
+                "Lib/lib",
+                "-o",
+                "Server/Server.exe",
+                "Server/*.cpp",
+                "Lib/src/socket.cpp",
+                "-lws2_32"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Собрать: клиент",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-std=c++23",
+                "-g",
+                "-Wall",
+                "-Wextra",
+                "-fdiagnostics-color=always",
+                "-I",
+                "Lib/include",
+                "-L",
+                "Lib/lib",
+                "-o",
+                "ChatClient/ChatClient.exe",
+                "ChatClient/*.cpp",
+                "Lib/src/socket.cpp",
+                "-lws2_32"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Собрать всё",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Собрать: сервер",
+                "Собрать: клиент"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Запустить: сервер",
+            "type": "shell",
+            "command": "cmd",
+            "args": [
+                "/c",
+                "start",
+                "",
+                "Server\\run.cmd"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Собрать: сервер",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+        {
+            "label": "Запустить: клиент",
+            "type": "shell",
+            "command": "cmd",
+            "args": [
+                "/c",
+                "start",
+                "",
+                "ChatClient\\run.cmd"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Собрать: клиент",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        }
+    ]
+}

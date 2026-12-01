@@ -1,0 +1,49 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Сервер (gdb)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/Server/Server.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/Server",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/Users/User/tools/mingw64/bin/gdb-stl.cmd",
+            "setupCommands": [
+                {
+                    "description": "Включить pretty printing (std::vector, std::string и т.д.)",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "Собрать: сервер",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Клиент (gdb)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/ChatClient/ChatClient.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/ChatClient",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/Users/User/tools/mingw64/bin/gdb-stl.cmd",
+            "setupCommands": [
+                {
+                    "description": "Включить pretty printing (std::vector, std::string и т.д.)",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "Собрать: клиент",
+            "console": "integratedTerminal"
+        }
+    ]
+}
