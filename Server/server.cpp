@@ -30,8 +30,15 @@ bool readJsonLine(SOCKET sock, std::string& out)
     while(true)
     {
         int n = recv(sock, &c, 1, 0);
-        if(n <= 0) return false;
-        if(c == '\n') return true;
+        if(n <= 0)
+        {
+             std::osyncstream(std::cout) << "readJsonLine: клиент закрыл соединение (recv=0)\n";
+            return false;
+        }
+        if(c == '\n')
+        {
+            return true;
+        }
         out.push_back(c);
     }
 }
@@ -130,7 +137,7 @@ void Server::run()
                     else if(type == "msg")
                     {
                         std::string text = j.at("text");
-                        std::cout << "Сообщение от  " << infoPtr->nick <<": "<< text << std::endl;
+                        std::osyncstream(std::cout) << "Сообщение от  " << infoPtr->nick <<": "<< text << std::endl;
                     }
                 }catch(const json::parse_error& e)
                 {
@@ -166,6 +173,7 @@ void Server::run()
                     }
                     
     }*/
+        std::osyncstream(std::cout) << "Клиент " << id << " отключился" << std::endl;
         removeClient(id);
         }).detach();
      }

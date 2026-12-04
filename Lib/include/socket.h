@@ -24,8 +24,18 @@ class Socket{
 
         ~Socket();
 
-        Socket(Socket&&) noexcept = default;
-        Socket& operator=(Socket&&) noexcept = default;
+        Socket(Socket&& other) noexcept : fd_(other.fd_) { other.fd_ = INVALID_SOCKET; }
+
+        Socket& operator=(Socket&& other) noexcept
+        {
+            if (this != &other)
+            {
+                if (fd_ != INVALID_SOCKET) closesocket(fd_);
+                fd_ = other.fd_;
+                other.fd_ = INVALID_SOCKET;
+            }
+            return *this;
+        }
 
         Socket(const Socket&) = delete;
         Socket& operator=(const Socket&) = delete;
