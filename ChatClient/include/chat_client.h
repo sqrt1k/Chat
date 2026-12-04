@@ -6,6 +6,8 @@
 #include <iostream>
 #include <string>
 #include "nlohmann/json.hpp"
+#include <thread>
+#include <syncstream>
 
 class Chat_Client
 {
@@ -15,4 +17,5 @@ class Chat_Client
     private:
         WinsockInit winsock_;
         Socket sock_;
+        bool readJsonLine(SOCKET sock, std::string& out);
 };

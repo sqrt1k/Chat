@@ -32,7 +32,7 @@ bool readJsonLine(SOCKET sock, std::string& out)
         int n = recv(sock, &c, 1, 0);
         if(n <= 0)
         {
-             std::osyncstream(std::cout) << "readJsonLine: клиент закрыл соединение (recv=0)\n";
+             std::osyncstream(std::cout) << "Клиент закрыл соединение\n";
             return false;
         }
         if(c == '\n')
@@ -138,6 +138,19 @@ void Server::run()
                     {
                         std::string text = j.at("text");
                         std::osyncstream(std::cout) << "Сообщение от  " << infoPtr->nick <<": "<< text << std::endl;
+
+                         std::lock_guard lock(clientsMutex_);   // Это и ниже, чисто для теста отправки сообщения всем клиентам
+    
+                        for (auto& [idd, info] : clients_) {
+                            if (idd != id) {
+                                json s;
+                                s["type"] = "msg";
+                                s["msg"] = j.at("text");
+                                s["nick"] = infoPtr->nick;
+                                std::string payload = s.dump() + "\n";
+                                send(info->sock.fd(), payload.c_str(), (int)payload.size(), 0);
+                            }
+                        }
                     }
                 }catch(const json::parse_error& e)
                 {
