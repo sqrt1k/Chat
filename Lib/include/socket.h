@@ -24,6 +24,9 @@ class Socket{
 
         ~Socket();
 
+        Socket(Socket&&) noexcept = default;
+        Socket& operator=(Socket&&) noexcept = default;
+
         Socket(const Socket&) = delete;
         Socket& operator=(const Socket&) = delete;
 
