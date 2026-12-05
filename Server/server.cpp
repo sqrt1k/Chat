@@ -85,6 +85,35 @@ void Server::removeClient(int id)
 
 }
 
+void Server::broadcast(int exceptid, const std::string& msg, const std::string& sender)
+{
+    std::vector<std::shared_ptr<ClientInfo>> snapshot;
+    {
+        std::lock_guard lock(clientsMutex_);
+        for (auto& [id, info] : clients_) {
+            if (id != exceptid) snapshot.push_back(info);
+        }
+        for(auto& info : snapshot)
+        {
+                json s;
+                s["type"] = "msg";
+                s["msg"] = msg;
+                s["nick"] = sender;
+                std::string payload = s.dump() + "\n";
+                send(info->sock.fd(), payload.c_str(), (int)payload.size(), 0);
+        }
+    }
+}
+void Server::debugUsers()
+{
+    std::lock_guard lock(clientsMutex_);
+
+    for(auto& [id, nick] : clients_)
+    {
+        std::osyncstream(std::cout) << id << " " << nick->nick << std::endl;
+    }
+}
+
 void Server::run()
 {
     // Ждём подключения клиента
@@ -123,6 +152,12 @@ void Server::run()
 
                     if(type == "nick")
                     {
+                        if(j.at("value")=="")
+                        {
+                            std::string err = R"({"type":"error","text":"Не корректный Nick"})" "\n";
+                            send(infoPtr->sock.fd(), err.c_str(), (int)err.size(), 0);
+                            continue;
+                        }
                         std::string nick = j.at("value");
                         if(setNick(id, nick))
                         {
@@ -138,19 +173,26 @@ void Server::run()
                     {
                         std::string text = j.at("text");
                         std::osyncstream(std::cout) << "Сообщение от  " << infoPtr->nick <<": "<< text << std::endl;
-
-                         std::lock_guard lock(clientsMutex_);   // Это и ниже, чисто для теста отправки сообщения всем клиентам
-    
-                        for (auto& [idd, info] : clients_) {
-                            if (idd != id) {
-                                json s;
-                                s["type"] = "msg";
-                                s["msg"] = j.at("text");
-                                s["nick"] = infoPtr->nick;
-                                std::string payload = s.dump() + "\n";
-                                send(info->sock.fd(), payload.c_str(), (int)payload.size(), 0);
-                            }
+                        if(!text.contains("/nick"))
+                        {
+                            broadcast(infoPtr->id, text, infoPtr->nick); //Рассылаем сообщение нужным клиентам
                         }
+                    }
+                    else if(type == "list")
+                    {
+                        std::osyncstream(std::cout) << "Клиент:" << infoPtr->nick << " запросил список Online пользователей"<< std::endl;
+                        json j;
+                        j["type"] = "list";
+                        std::lock_guard lock(clientsMutex_);
+                        {
+                            for (auto& [id, client] : clients_) 
+                            {
+                                j["users"] += client->nick;
+                            }
+                        } 
+                        std::string payload = j.dump() + "\n";
+                        std::osyncstream(std::cout) << "Отправили клиенту список: " << payload << std::endl;
+                        send(infoPtr->sock.fd(), payload.c_str(), (int)payload.size(), 0);
                     }
                 }catch(const json::parse_error& e)
                 {
@@ -164,28 +206,6 @@ void Server::run()
                     send(infoPtr->sock.fd(), err.c_str(), (int)err.size(), 0);
                 }
         }
-
-                /*char buf[512];
-                int bytes = 0;
-            
-            while(true)
-            {
-                    bytes = recv(client.fd(), buf, sizeof(buf) - 1, 0);
-                    if (bytes > 0) {
-                        buf[bytes] = '\0';
-                        std::osyncstream(std::cout) << "Сообщение от клиента: " << buf;
-                    }
-                    else if(bytes == 0)
-                    {
-                        std::osyncstream(std::cout) << "Клиент отключился" << std::endl;
-                        break;
-                    }
-                    else{
-                        std::osyncstream(std::cout) << "Ошибка получения данных: " << WSAGetLastError() << std::endl;
-                        break;
-                    }
-                    
-    }*/
         std::osyncstream(std::cout) << "Клиент " << id << " отключился" << std::endl;
         removeClient(id);
         }).detach();

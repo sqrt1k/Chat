@@ -23,6 +23,8 @@ class Server{
         void broadcast();
         void removeClient(int id);
         bool setNick(int id, const std::string& nick);
+        void broadcast(int exceptid, const std::string& msg, const std::string& sender);
+        void debugUsers();
         
     private:
         Socket listenSock_;

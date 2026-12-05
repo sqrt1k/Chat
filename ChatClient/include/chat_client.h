@@ -8,6 +8,7 @@
 #include "nlohmann/json.hpp"
 #include <thread>
 #include <syncstream>
+#include "protocol.h"
 
 class Chat_Client
 {
@@ -18,4 +19,5 @@ class Chat_Client
         WinsockInit winsock_;
         Socket sock_;
         bool readJsonLine(SOCKET sock, std::string& out);
+        int send_data(nlohmann::json j);
 };
